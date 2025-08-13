@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlanFlow Store</title>
+<style>
+body { font-family:sans-serif; background:#0b0f1a; color:#cfe1ff; margin:0; }
+a { text-decoration:none; color:inherit; }
+.section { padding:3rem 1rem; max-width:900px; margin:auto; }
+h2 { margin-bottom:1rem; }
+.btn { padding:.5rem 1rem; border:none; border-radius:6px; cursor:pointer; }
+.btn-primary { background:#3b82f6; color:white; }
+.btn-ghost { background:transparent; color:#cfe1ff; border:1px solid #3b82f6; }
+.faq .qa { margin-bottom:1rem; }
+.faq .qa p { margin:.3rem 0 0; }
+.footer { display:flex; justify-content:space-between; padding:2rem 1rem; border-top:1px solid rgba(255,255,255,.1); max-width:900px; margin:auto; flex-wrap:wrap; }
+.logo { font-weight:bold; font-size:1.2rem; }
+#productGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1.5rem; padding:2rem 1rem; max-width:1200px; margin:auto; }
+.card { background:#111528; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+.card img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.card .content { padding:1rem; flex:1; display:flex; flex-direction:column; }
+.price { font-weight:bold; }
+.price s { color:#6b7280; margin-left:.5rem; }
+.chip { background:#1f2937; padding:2px 6px; border-radius:6px; font-size:.75rem; }
+.drawer { position:fixed; top:0; right:-400px; width:360px; height:100%; background:#111528; color:#cfe1ff; transition:0.3s; display:flex; flex-direction:column; z-index:1000; }
+.drawer.open { right:0; }
+.backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); opacity:0; visibility:hidden; transition:0.3s; z-index:900; }
+.backdrop.show { opacity:1; visibility:visible; }
+#cartItems { flex:1; overflow:auto; padding:1rem; }
+</style>
+</head>
+<body>
+<main>
+<section class="section cta">
+<h2>30‑Day No‑Stress Guarantee</h2>
+<p>If you don’t love your planner, email us and we’ll refund you. No questions asked.</p>
+<a href="#productGrid" class="btn btn-primary">Start Planning Today</a>
+</section>
+<section class="section">
+<h2>FAQ</h2>
+<div class="faq">
+<div class="qa"><strong>How do I use the files?</strong><p>You’ll receive a hyperlinked PDF for GoodNotes/Notability and a Notion template on supported products.</p></div>
+<div class="qa"><strong>Is this a subscription?</strong><p>No. It’s a one‑time purchase with lifetime updates for the purchased version.</p></div>
+<div class="qa"><strong>Can I print them?</strong><p>Yes, our PDFs are high‑resolution and print‑friendly. We include print sizes where relevant.</p></div>
+<div class="qa"><strong>Commercial use?</strong><p>Grab the <em>Creator License Add‑on</em> to resell filled templates to your clients.</p></div>
+</div>
+</section>
+<section id="productGrid"></section>
+<footer class="footer">
+<div class="logo">PlanFlow</div>
+<div>© <span id="yr"></span> PlanFlow. All rights reserved.</div>
+<div><p><strong>Need help?</strong> support@planflow.example</p><p>Refunds • License • Privacy</p></div>
+</footer>
+</main>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Shopping cart">
+<div style="padding:16px; border-bottom:1px solid rgba(255,255,255,.1); display:flex; justify-content:space-between; align-items:center;"><strong>🛒 Your Cart</strong><button class="btn btn-ghost" id="closeCart">Close</button></div>
+<div id="cartItems"></div>
+<div style="padding:1rem; border-top:1px solid rgba(255,255,255,.1);">
+<div style="display:flex; justify-content:space-between; margin-bottom:.5rem;"><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+<button class="btn btn-primary" id="checkout">Checkout</button>
+<p style="margin-top:.5rem; font-size:.85rem; color:#cfe1ff">Instant download links delivered by email after payment.</p>
+</div>
+</aside>
+<script>
+const products=[
+{id:'ultimate-os',title:'Ultimate Life OS 2025',desc:'A complete personal operating system: yearly goals → quarterly rocks → weekly plans → daily wins.',price:39,compare_at:79,image:'https://images.unsplash.com/photo-1529336953121-ad414c3b72d9?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['Bestseller','New']},
+{id:'daily-pro',title:'Daily Planner Pro',desc:'Hyperlinked daily planner with habit tracker, priority focus, and reflection prompts.',price:19,compare_at:29,image:'https://images.unsplash.com/photo-1518933165971-611dbc9c412d?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['Most Loved']},
+{id:'notion-gtm',title:'Notion Weekly System',desc:'A clean Notion template for weekly planning and reviews, synced to tasks and goals.',price:14,compare_at:24,image:'https://images.unsplash.com/photo-1551281044-8d8a5f2a64eb?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['Notion']},
+{id:'creator-license',title:'Creator License Add‑on',desc:'Sell filled versions to your clients. For freelancers, coaches, and small studios.',price:29,compare_at:49,image:'https://images.unsplash.com/photo-1513569771920-c9e1d31714af?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['License']},
+{id:'student-focus',title:'Student Focus Kit',desc:'Semester planner with assignment tracker and exam countdown. iPad + printable.',price:17,compare_at:27,image:'https://images.unsplash.com/photo-1516387938699-a93567ec168e?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['Academic']},
+{id:'team-sprint',title:'Team Sprint Planner',desc:'Lightweight sprint rituals for small teams. Includes retro and roadmap views.',price:24,compare_at:39,image:'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1600&auto=format&fit=crop',url:'#',badges:['Teams']}
+];
+let cart=JSON.parse(localStorage.getItem('pf_cart')||'{}');
+const fmt=n=>`$${n.toFixed(2)}`;
+const grid=document.getElementById('productGrid');
+function renderProducts(list){grid.innerHTML='';list.forEach(p=>{const el=document.createElement('article');el.className='card';el.innerHTML=`<img src="${p.image}" alt="${p.title}"><div class="content"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>${p.title}</h3><div class="price"><span>${fmt(p.price)}</span> <s>${fmt(p.compare_at)}</s></div></div><p style="margin:.5rem 0">${p.desc}</p><div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.5rem">${(p.badges||[]).map(b=>`<span class="chip">${b}</span>`).join('')}</div><div style="display:flex; gap:.5rem"><button class="btn btn-primary" data-add="${p.id}">Add to Cart</button><a class="btn btn-ghost" href="${p.url}" target="_blank">Buy Now</a></div></div>`;grid.appendChild(el);});}
+renderProducts(products);
+function save(){localStorage.setItem('pf_cart',JSON.stringify(cart));updateCartCount();renderCart();}
+function add(id){cart[id]=(cart[id]||0)+1;save();}
+function remove(id){if(!cart[id])return;cart[id]--;if(cart[id]<=0)delete cart[id];save();}
+function del(id){delete cart[id];save();}
+document.body.addEventListener('click',e=>{const addBtn=e.target.closest('[data-add]');if(addBtn)add(addBtn.getAttribute('data-add'));const plus=e.target.closest('[data-plus]');if(plus)add(plus.getAttribute('data-plus'));const minus=e.target.closest('[data-minus]');if(minus)remove(minus.getAttribute('data-minus'));const d=e.target.closest('[data-del]');if(d)del(d.getAttribute('data-del'));});
+const cartCount=document.createElement('div');cartCount.style.position='fixed';cartCount.style.top='10px';cartCount.style.right='10px';cartCount.style.background='#3b82f6';cartCount.style.color='white';cartCount.style.padding='4px 8px';cartCount.style.borderRadius='50%';cartCount.textContent='0';document.body.appendChild(cartCount);
+function updateCartCount(){const n=Object.values(cart).reduce((a,b)=>a+b,0);cartCount.textContent=n;}
+const itemsBox=document.getElementById('cartItems');const subtotalEl=document.getElementById('subtotal');
+function renderCart(){const entries=Object.entries(cart).map(([id,qty])=>({...products.find(p=>p.id===id), qty}));
+if(entries.length===0){itemsBox.innerHTML='<p>Your cart is empty.</p>';subtotalEl.textContent='$0';return;}
+let sub=0;
+itemsBox.innerHTML=entries.map(p=>{const line=p.price*p.qty;sub+=line;return `<div style="display:flex; gap:.5rem; align-items:center; border-bottom:1px solid rgba(255,255,255,.08); padding:.5rem 0"><img src="${p.image}" style="width:64px;height:64px;object-fit:cover;border-radius:12px"><div style="flex:1"><strong>${p.title}</strong><div style="font-size:.9rem">${fmt(p.price)} × ${p.qty}</div><div style="display:flex; gap:.5rem; margin-top:.25rem"><button class="btn btn-ghost" data-minus="${p.id}">-</button><button class="btn btn-ghost" data-plus="${p.id}">+</button><button class="btn btn-ghost" data-del="${p.id}">Remove</button></div></div></div>`;}).join('');subtotalEl.textContent=fmt(sub);}
+updateCartCount();renderCart();
+document.getElementById('closeCart').addEventListener('click',()=>{drawer.classList.remove('open');backdrop.classList.remove('show');});
+const drawer=document.getElementById('drawer');const backdrop=document.getElementById('backdrop');cartCount.addEventListener('click',()=>{drawer.classList.add('open');backdrop.classList.add('show');});
+yr.textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
